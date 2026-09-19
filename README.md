@@ -8,6 +8,7 @@
   <p>
     <a href="#overview"><b>Overview</b></a> ·
     <a href="#running-the-generation-example"><b>Generation</b></a> ·
+    <a href="#openai-compatible-api"><b>OpenAI API</b></a> ·
     <a href="#running-the-generation-example-with-multi-token-prediction-mtp"><b>MTP Generation</b></a> ·
     <a href="#installation"><b>Installation</b></a> ·
     <a href="#news"><b>News</b></a>
@@ -235,6 +236,57 @@ For example, TileRT may generate:
 </details>
 
 This example demonstrates basic single-step autoregressive generation using the precompiled model.
+
+<a id="openai-compatible-api"></a>
+
+### OpenAI-Compatible API Server
+
+TileRT also includes a small OpenAI-compatible HTTP server for single-request
+serving. Install the serving dependencies, then start one model family per
+process:
+
+```bash
+pip install "tilert[serve]"
+
+tilert-openai-server \
+  --model glm5 \
+  --model-weights-dir /path/to/GLM-5-FP8-TileRT \
+  --host 0.0.0.0 \
+  --port 8000 \
+  --max-new-tokens 1024 \
+  --with-mtp
+```
+
+The server exposes:
+
+- `GET /v1/models`
+- `POST /v1/chat/completions`
+- `POST /v1/completions`
+- `GET /health`
+
+Example chat completion request:
+
+```bash
+curl http://localhost:8000/v1/chat/completions \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "glm5",
+    "messages": [
+      {"role": "user", "content": "Tell me a short joke about atoms."}
+    ],
+    "max_tokens": 128,
+    "temperature": 0.7,
+    "top_p": 0.9,
+    "top_k": 256,
+    "seed": 42,
+    "with_mtp": true
+  }'
+```
+
+The API supports the common non-streaming generation controls
+`max_tokens`/`max_completion_tokens`, `temperature`, `top_p`, `top_k`,
+`seed`, `stop`, and `with_mtp`. Streaming responses and batched prompts are
+not implemented yet; requests with `stream: true` return an explicit error.
 
 ### Running the Generation Example with Multi-Token Prediction (MTP)
 

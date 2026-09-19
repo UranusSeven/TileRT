@@ -28,6 +28,10 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+serve = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.30.0",
+]
 dev = [
     "pytest>=7.0.0",
     "black==25.1.0",
@@ -60,6 +64,9 @@ dev = [
     "types-six",
     "tomli==2.2.1",
 ]
+
+[project.scripts]
+tilert-openai-server = "tilert.openai_server:main"
 
 [project.urls]
 Homepage = "https://github.com/tile-ai/TileRT"
